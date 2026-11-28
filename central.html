@@ -37,6 +37,11 @@ select:focus,input:focus{outline:2px solid var(--ama);outline-offset:1px}
 .periodo{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
 .periodo button{font:inherit;font-size:13px;font-weight:700;color:var(--sub);background:transparent;border:1px solid #333;border-radius:99px;padding:7px 14px;cursor:pointer}
 .periodo button[aria-pressed=true]{background:var(--ama);border-color:var(--ama);color:#000}
+.datas{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:-6px 0 16px}
+.datas[hidden]{display:none}
+.datas label{display:inline-flex;gap:6px;align-items:center;font-size:13px;font-weight:700;color:var(--sub)}
+.datas input{font:inherit;font-size:14px;color:var(--txt);background:#111;border:1px solid #333;border-radius:8px;padding:6px 8px;color-scheme:dark}
+.aviso-datas{font-size:12px;color:var(--sub)}
 .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
 .card{background:var(--card);border:1px solid var(--linha);border-radius:14px;padding:16px}
 .card .rot{font-size:12px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.04em}
@@ -127,6 +132,12 @@ h2{font-size:16px;font-weight:800;margin:26px 0 10px}
       <button type="button" data-p="7" aria-pressed="false">7 dias</button>
       <button type="button" data-p="30" aria-pressed="false">30 dias</button>
       <button type="button" data-p="tudo" aria-pressed="true">Tudo</button>
+      <button type="button" data-p="datas" aria-pressed="false">Escolher datas</button>
+    </div>
+    <div class="datas" id="faixaDatas" hidden>
+      <label>De <input type="date" id="dIni"></label>
+      <label>Até <input type="date" id="dFim"></label>
+      <span class="aviso-datas" id="avisoDatas"></span>
     </div>
 
     <div class="cards">
@@ -194,25 +205,38 @@ h2{font-size:16px;font-weight:800;margin:26px 0 10px}
   function fmtCpf(c){c=String(c||'').replace(/\D/g,'');return c.length===11?c.slice(0,3)+'.'+c.slice(3,6)+'.'+c.slice(6,9)+'-'+c.slice(9):c;}
   function el(tag,txt,attrs){var e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(attrs)for(var k in attrs)e.setAttribute(k,attrs[k]);return e;}
 
-  function diasDoPeriodo(){
+  /* Período como faixa de dias (AAAA-MM-DD, horário de Brasília); null = tudo. */
+  function faixa(){
     if(!D||periodo==='tudo')return null;
-    var n=periodo==='hoje'?1:+periodo, out={};
-    for(var i=0;i<n;i++)out[diaSP(new Date(Date.now()-i*86400000))]=1;
-    return out;
+    if(periodo==='datas'){
+      var a=$('dIni').value, b=$('dFim').value;
+      if(!a&&!b)return null;
+      if(a&&b&&a>b){var t=a;a=b;b=t;}
+      return {ini:a||'0000-00-00',fim:b||'9999-99-99'};
+    }
+    var n=periodo==='hoje'?1:+periodo;
+    return {ini:diaSP(new Date(Date.now()-(n-1)*86400000)),fim:D.hoje};
   }
+  function naFaixa(f,dia){return !f||(dia>=f.ini&&dia<=f.fim);}
   function cliquesDe(loja){
-    var c=D.cliques[loja]||{site:0,'pre-analise':0,dias:[]}, ds=diasDoPeriodo();
-    if(!ds)return {site:c.site,pre:c['pre-analise']};
-    var s=0,p=0;(c.dias||[]).forEach(function(d){if(ds[d.dia]){s+=d.site;p+=d['pre-analise'];}});
+    var c=D.cliques[loja]||{site:0,'pre-analise':0,dias:[]}, f=faixa();
+    if(!f)return {site:c.site,pre:c['pre-analise']};
+    var s=0,p=0;(c.dias||[]).forEach(function(d){if(naFaixa(f,d.dia)){s+=d.site;p+=d['pre-analise'];}});
     return {site:s,pre:p};
   }
   function leadsDoPeriodo(){
-    var ds=diasDoPeriodo();
-    return D.leads.filter(function(l){return !ds||ds[diaSP(new Date(l.criado_em))];});
+    var f=faixa();
+    return D.leads.filter(function(l){return naFaixa(f,diaSP(new Date(l.criado_em)));});
+  }
+  function avisoDatas(){
+    var av=$('avisoDatas'); if(!av)return; var f=(periodo==='datas')?faixa():null, c0=null;
+    for(var k in (D&&D.cliques)||{}){var ds=D.cliques[k].dias||[];if(ds.length){c0=ds[0].dia;break;}}
+    av.textContent=(f&&c0&&f.ini<c0)?'Cliques no WhatsApp por dia ficam disponíveis a partir de '+c0.split('-').reverse().join('/')+'.':'';
   }
 
   function render(){
     if(!D)return;
+    avisoDatas();
     var geral=D.acesso==='geral';
     $('quem').textContent=NOMES[D.acesso]||D.acesso;
     var ls=leadsDoPeriodo(), site=0, pre=0;
@@ -409,9 +433,13 @@ h2{font-size:16px;font-weight:800;margin:26px 0 10px}
     bt.addEventListener('click',function(){
       periodo=bt.getAttribute('data-p');
       document.querySelectorAll('.periodo button').forEach(function(o){o.setAttribute('aria-pressed',o===bt?'true':'false');});
+      $('faixaDatas').hidden=periodo!=='datas';
+      if(periodo==='datas'&&!$('dIni').value&&!$('dFim').value&&D){$('dIni').value=diaSP(new Date(Date.now()-6*86400000));$('dFim').value=D.hoje;}
+      if(periodo==='datas')$('dIni').focus();
       render();
     });
   });
+  ['dIni','dFim'].forEach(function(id){$(id).addEventListener('change',render);});
   $('bCsv').addEventListener('click',function(){
     if(!D)return;
     var geral=D.acesso==='geral', ls=leadsDoPeriodo();

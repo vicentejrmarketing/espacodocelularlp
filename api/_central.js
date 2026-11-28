@@ -20,7 +20,7 @@ const STATUS = ["novo", "em_atendimento", "recusado", "comprou"];
 const ACESSOS = { itajai: "CENTRAL_SENHA_ITAJAI", navegantes: "CENTRAL_SENHA_NAVEGANTES", camboriu: "CENTRAL_SENHA_CAMBORIU", florianopolis: "CENTRAL_SENHA_FLORIANOPOLIS", geral: "CENTRAL_SENHA_GERAL" };
 const SESSAO_MS = 12 * 3600 * 1000;
 const MAX_LEADS = 2000;
-const DIAS_GRAFICO = 30;
+const DIAS_GRAFICO = 90; // cliques por dia guardados para os filtros de período (inclui "Escolher datas")
 
 function diaSP(ms) {
   // AAAA-MM-DD no fuso de São Paulo
