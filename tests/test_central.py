@@ -117,6 +117,18 @@ try:
             ok(f"P12 [{w}px] faixa de datas que inclui hoje volta a mostrar os leads", pg.locator("#tLeads tbody tr").count() == n_todos)
             pg.click('.periodo button[data-p="tudo"]'); pg.wait_for_timeout(200)
             ok(f"P13 [{w}px] 'Tudo' esconde os campos de data", not pg.is_visible("#dIni"))
+            ok(f"P14 [{w}px] loja não vê o relatório de todas as lojas", not pg.is_visible("#bRelLojas"))
+            if w == 1280:
+                pg.click("#bSair"); pg.wait_for_timeout(500)
+                pg.fill("#email", CRED["geral"][0]); pg.fill("#senha", CRED["geral"][1]); pg.click("#bEntrar"); pg.wait_for_timeout(1200)
+                with pg.expect_download() as dl: pg.click("#bRelLojas")
+                txt = open(dl.value.path(), encoding="utf-8-sig", newline="").read(); ls_ = txt.split("\r\n")
+                cab = ls_[4].split(";"); lin = {r.split(";")[0].strip('"'): [x.strip('"') for x in r.split(";")] for r in ls_[5:]}
+                nl = len(painel(T["geral"])[1]["leads"])
+                ok("P15 gerente baixa o relatório das lojas: uma linha por loja + TOTAL com a soma de leads", dl.value.suggested_filename.startswith("relatorio-lojas-") and "Período: Tudo" in txt and cab[1].strip('"') == "Leads" and "Camboriú" in lin and "Itajaí" in lin and lin["TOTAL"][1] == str(nl) and lin["Camboriú"][5] == "1" and lin["Camboriú"][6] == "1.899,90", txt[:600])
+                pg.click('.periodo button[data-p="hoje"]'); pg.wait_for_timeout(200)
+                with pg.expect_download() as dl2: pg.click("#bRelLojas")
+                ok("P16 relatório respeita o período escolhido", "Período: Hoje" in open(dl2.value.path(), encoding="utf-8-sig").read())
             ok(f"P3 [{w}px] sem erros de JavaScript", not erros, erros)
             c.close()
         b.close()

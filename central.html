@@ -49,6 +49,9 @@ select:focus,input:focus{outline:2px solid var(--ama);outline-offset:1px}
 .card .det{font-size:12px;color:var(--sub);line-height:1.5}
 .card.wa .num{color:var(--verde)}
 h2{font-size:16px;font-weight:800;margin:26px 0 10px}
+.titulo-lojas{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:26px 0 10px}
+.titulo-lojas h2{margin:0}
+.titulo-lojas .btn{font-size:14px;padding:9px 14px}
 .tabela{width:100%;border-collapse:collapse;font-size:14px}
 .tabela th{text-align:left;font-size:12px;color:var(--sub);font-weight:700;text-transform:uppercase;letter-spacing:.03em;padding:10px 8px;border-bottom:1px solid var(--linha);white-space:nowrap}
 .tabela td{padding:11px 8px;border-bottom:1px solid #1f1f1f;vertical-align:top}
@@ -148,7 +151,7 @@ h2{font-size:16px;font-weight:800;margin:26px 0 10px}
     </div>
 
     <div id="blocoLojas" style="display:none">
-      <h2>Por loja</h2>
+      <div class="titulo-lojas"><h2>Por loja</h2><button class="btn sec" type="button" id="bRelLojas">Baixar relatório das lojas</button></div>
       <div class="resumo-lojas"><table class="tabela" id="tLojas"><thead><tr><th>Loja</th><th class="n">Leads</th><th class="n">Cliques no site</th><th class="n">Cliques após pré-análise</th><th class="n">Total de cliques</th></tr></thead><tbody></tbody></table></div>
     </div>
 
@@ -440,6 +443,41 @@ h2{font-size:16px;font-weight:800;margin:26px 0 10px}
     });
   });
   ['dIni','dFim'].forEach(function(id){$(id).addEventListener('change',render);});
+  function baixarCsv(linhas,nome){
+    var csv='\ufeff'+linhas.map(function(r){return r.map(function(v){v=String(v==null?'':v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';}).join(';');}).join('\r\n');
+    var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+    a.download=nome;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
+  }
+  function nomePeriodo(){
+    var br=function(d){return d.split('-').reverse().join('/');}, f=faixa();
+    if(!f)return 'Tudo';
+    if(periodo==='hoje')return 'Hoje ('+br(f.fim)+')';
+    if(periodo!=='datas')return 'Últimos '+periodo+' dias ('+br(f.ini)+' a '+br(f.fim)+')';
+    if(f.ini==='0000-00-00')return 'Até '+br(f.fim);
+    if(f.fim==='9999-99-99')return 'A partir de '+br(f.ini);
+    return br(f.ini)+' a '+br(f.fim);
+  }
+  /* Relatório por loja: quantidade de leads (por status), vendas e cliques no WhatsApp, no período escolhido. */
+  $('bRelLojas').addEventListener('click',function(){
+    if(!D)return;
+    var ls=leadsDoPeriodo(), brl=function(v){return v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});};
+    var cab=['Loja','Leads','Novo','Em atendimento','Recusado','Comprou','Valor vendido (R$)','Leads que clicaram no WhatsApp','Cliques no site','Cliques após pré-análise','Total de cliques'];
+    var tot=cab.slice(1).map(function(){return 0;}), linhas=[];
+    D.lojas.forEach(function(l){
+      var g=ls.filter(function(x){return x.loja===l.codigo;}), c=cliquesDe(l.codigo);
+      var cont=function(st){return g.filter(function(x){return (x.status||'novo')===st;}).length;};
+      var vend=g.reduce(function(a,x){return a+((x.status==='comprou'&&Number(x.compra_valor))||0);},0);
+      var v=[g.length,cont('novo'),cont('em_atendimento'),cont('recusado'),cont('comprou'),vend,g.filter(function(x){return x.clicou_whatsapp_em;}).length,c.site,c.pre,c.site+c.pre];
+      v.forEach(function(n,i){tot[i]+=n;});
+      linhas.push([l.nome].concat(v));
+    });
+    linhas.sort(function(a,b){return b[1]-a[1]||String(a[0]).localeCompare(b[0],'pt-BR');});
+    var fmt=function(r){return r.map(function(v,i){return i===6?brl(v):v;});};
+    var agora=new Date();
+    baixarCsv([['Relatório por loja – Espaço do Celular'],['Período: '+nomePeriodo()],['Gerado em: '+dataHora(agora.toISOString())],[],cab]
+      .concat(linhas.map(fmt)).concat([fmt(['TOTAL'].concat(tot))]),
+      'relatorio-lojas-'+D.hoje+'.csv');
+  });
   $('bCsv').addEventListener('click',function(){
     if(!D)return;
     var geral=D.acesso==='geral', ls=leadsDoPeriodo();
