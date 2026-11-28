@@ -144,7 +144,7 @@ h2{font-size:16px;font-weight:800;margin:26px 0 10px}
     </div>
 
     <div class="cards">
-      <div class="card"><div class="rot">Leads do formulário</div><div class="num" id="cLeads">0</div><div class="det" id="cLeadsDet"></div></div>
+      <div class="card"><div class="rot">Leads</div><div class="num" id="cLeads">0</div><div class="det" id="cLeadsDet"></div></div>
       <div class="card wa"><div class="rot">Cliques no WhatsApp</div><div class="num" id="cCliques">0</div><div class="det" id="cCliquesDet"></div></div>
       <div class="card"><div class="rot">Botão da loja no site</div><div class="num" id="cSite">0</div><div class="det">"Compre pelo WhatsApp" na lista de lojas</div></div>
       <div class="card"><div class="rot">Botão após a pré-análise</div><div class="num" id="cPre">0</div><div class="det">"Finalize a compra com vendedor"</div></div>
@@ -152,7 +152,7 @@ h2{font-size:16px;font-weight:800;margin:26px 0 10px}
 
     <div id="blocoLojas" style="display:none">
       <div class="titulo-lojas"><h2>Por loja</h2><button class="btn sec" type="button" id="bRelLojas">Baixar relatório das lojas</button></div>
-      <div class="resumo-lojas"><table class="tabela" id="tLojas"><thead><tr><th>Loja</th><th class="n">Leads</th><th class="n">Cliques no site</th><th class="n">Cliques após pré-análise</th><th class="n">Total de cliques</th></tr></thead><tbody></tbody></table></div>
+      <div class="resumo-lojas"><table class="tabela" id="tLojas"><thead><tr><th>Loja</th><th class="n">Leads</th><th class="n">Pelo formulário</th><th class="n">Pelo WhatsApp do site</th><th class="n">Cliques após pré-análise</th></tr></thead><tbody></tbody></table></div>
     </div>
 
     <h2>Leads</h2>
@@ -244,10 +244,9 @@ h2{font-size:16px;font-weight:800;margin:26px 0 10px}
     $('quem').textContent=NOMES[D.acesso]||D.acesso;
     var ls=leadsDoPeriodo(), site=0, pre=0;
     D.lojas.forEach(function(l){var c=cliquesDe(l.codigo);site+=c.site;pre+=c.pre;});
-    var hoje=D.leads.filter(function(l){return diaSP(new Date(l.criado_em))===D.hoje;}).length;
-    var clicaram=ls.filter(function(l){return l.clicou_whatsapp_em;}).length;
-    $('cLeads').textContent=fmtN(ls.length);
-    $('cLeadsDet').textContent='Hoje: '+fmtN(hoje)+' · '+fmtN(clicaram)+' clicaram para falar com o vendedor';
+    /* Leads = formulário + cliques no "Compre pelo WhatsApp" das lojas (o clique após a pré-análise não soma: já é lead do formulário). */
+    $('cLeads').textContent=fmtN(ls.length+site);
+    $('cLeadsDet').textContent=fmtN(ls.length)+' pelo formulário · '+fmtN(site)+' pelo WhatsApp do site';
     $('cCliques').textContent=fmtN(site+pre);
     $('cCliquesDet').textContent='Soma dos dois botões de WhatsApp'+(geral?' de todas as lojas':' da loja');
     $('cSite').textContent=fmtN(site);
@@ -260,7 +259,7 @@ h2{font-size:16px;font-weight:800;margin:26px 0 10px}
       D.lojas.forEach(function(l){
         var c=cliquesDe(l.codigo), n=ls.filter(function(x){return x.loja===l.codigo;}).length, tr=el('tr');
         tr.appendChild(el('td',l.nome));
-        [n,c.site,c.pre,c.site+c.pre].forEach(function(v){tr.appendChild(el('td',fmtN(v),{'class':'n'}));});
+        [n+c.site,n,c.site,c.pre].forEach(function(v){tr.appendChild(el('td',fmtN(v),{'class':'n'}));});
         tb.appendChild(tr);
       });
     }
@@ -461,18 +460,18 @@ h2{font-size:16px;font-weight:800;margin:26px 0 10px}
   $('bRelLojas').addEventListener('click',function(){
     if(!D)return;
     var ls=leadsDoPeriodo(), brl=function(v){return v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});};
-    var cab=['Loja','Leads','Novo','Em atendimento','Recusado','Comprou','Valor vendido (R$)','Leads que clicaram no WhatsApp','Cliques no site','Cliques após pré-análise','Total de cliques'];
+    var cab=['Loja','Leads (total)','Leads pelo formulário','Leads pelo WhatsApp do site','Novo','Em atendimento','Recusado','Comprou','Valor vendido (R$)','Cliques após pré-análise','Total de cliques no WhatsApp'];
     var tot=cab.slice(1).map(function(){return 0;}), linhas=[];
     D.lojas.forEach(function(l){
       var g=ls.filter(function(x){return x.loja===l.codigo;}), c=cliquesDe(l.codigo);
       var cont=function(st){return g.filter(function(x){return (x.status||'novo')===st;}).length;};
       var vend=g.reduce(function(a,x){return a+((x.status==='comprou'&&Number(x.compra_valor))||0);},0);
-      var v=[g.length,cont('novo'),cont('em_atendimento'),cont('recusado'),cont('comprou'),vend,g.filter(function(x){return x.clicou_whatsapp_em;}).length,c.site,c.pre,c.site+c.pre];
+      var v=[g.length+c.site,g.length,c.site,cont('novo'),cont('em_atendimento'),cont('recusado'),cont('comprou'),vend,c.pre,c.site+c.pre];
       v.forEach(function(n,i){tot[i]+=n;});
       linhas.push([l.nome].concat(v));
     });
     linhas.sort(function(a,b){return b[1]-a[1]||String(a[0]).localeCompare(b[0],'pt-BR');});
-    var fmt=function(r){return r.map(function(v,i){return i===6?brl(v):v;});};
+    var fmt=function(r){return r.map(function(v,i){return i===8?brl(v):v;});};
     var agora=new Date();
     baixarCsv([['Relatório por loja – Espaço do Celular'],['Período: '+nomePeriodo()],['Gerado em: '+dataHora(agora.toISOString())],[],cab]
       .concat(linhas.map(fmt)).concat([fmt(['TOTAL'].concat(tot))]),

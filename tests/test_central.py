@@ -84,6 +84,8 @@ try:
             ok(f"P1 [{w}px] botão Área da loja no rodapé", pg.locator(".edc-central-acesso a[href='central.html']").count() == 1 and pg.locator(".edc-central-acesso a").is_visible())
             pg.goto(B + "/central.html"); pg.fill("#email", CRED["camboriu"][0]); pg.fill("#senha", CRED["camboriu"][1]); pg.click("#bEntrar"); pg.wait_for_timeout(1200)
             ok(f"P2 [{w}px] clique no site conta para a loja e aparece na central", pg.locator("#painel").is_visible() and pg.inner_text("#cSite") == ("1" if w == 1280 else "2"), pg.inner_text("#cSite"))
+            nf = pg.locator("#tLeads tbody tr").count(); ns = int(pg.inner_text("#cSite"))
+            ok(f"P2b [{w}px] cartão Leads soma formulário + cliques no WhatsApp do site", int(pg.inner_text("#cLeads").replace(".", "")) == nf + ns and "pelo WhatsApp do site" in pg.inner_text("#cLeadsDet"), pg.inner_text("#cLeadsDet"))
             # status pela tela: muda, aparece no filtro e continua depois de recarregar
             sel = pg.locator("#tLeads select.st").first
             inicial = sel.input_value()
@@ -125,7 +127,7 @@ try:
                 txt = open(dl.value.path(), encoding="utf-8-sig", newline="").read(); ls_ = txt.split("\r\n")
                 cab = ls_[4].split(";"); lin = {r.split(";")[0].strip('"'): [x.strip('"') for x in r.split(";")] for r in ls_[5:]}
                 nl = len(painel(T["geral"])[1]["leads"])
-                ok("P15 gerente baixa o relatório das lojas: uma linha por loja + TOTAL com a soma de leads", dl.value.suggested_filename.startswith("relatorio-lojas-") and "Período: Tudo" in txt and cab[1].strip('"') == "Leads" and "Camboriú" in lin and "Itajaí" in lin and lin["TOTAL"][1] == str(nl) and lin["Camboriú"][5] == "1" and lin["Camboriú"][6] == "1.899,90", txt[:600])
+                ok("P15 gerente baixa o relatório das lojas: leads = formulário + WhatsApp do site; TOTAL confere", dl.value.suggested_filename.startswith("relatorio-lojas-") and "Período: Tudo" in txt and cab[1].strip('"') == "Leads (total)" and "Camboriú" in lin and "Itajaí" in lin and lin["TOTAL"][2] == str(nl) and int(lin["Camboriú"][1]) == int(lin["Camboriú"][2]) + int(lin["Camboriú"][3]) and int(lin["Camboriú"][3]) >= 1 and lin["Camboriú"][7] == "1" and lin["Camboriú"][8] == "1.899,90", txt[:600])
                 pg.click('.periodo button[data-p="hoje"]'); pg.wait_for_timeout(200)
                 with pg.expect_download() as dl2: pg.click("#bRelLojas")
                 ok("P16 relatório respeita o período escolhido", "Período: Hoje" in open(dl2.value.path(), encoding="utf-8-sig").read())
