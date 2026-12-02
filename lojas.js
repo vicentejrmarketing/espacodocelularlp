@@ -43,7 +43,6 @@
       calEventTypeId: null,
       fuso: "America/Sao_Paulo",
       whatsapp: "554796452992",
-      whatsappProprio: true,
       vitrine: true,
       cidade: "Navegantes",
       uf: "SC",

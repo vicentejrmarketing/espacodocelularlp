@@ -221,7 +221,7 @@ try:
             c.close()
             c, pg = pagina(b, w, A, bloquear_cal=True); preencher(pg, A, "navegantes", "47000000006"); pg.click(".pa-submit"); pg.wait_for_selector(".pa-cta", timeout=15000)
             u11 = pg.get_attribute(".pa-cta", "href") or ""
-            ok(f"P11 [{disp}] Navegantes: WhatsApp próprio da loja (47 9645-2992)", urllib.parse.urlparse(u11).path == "/554796452992" and "Navegantes" in dict(urllib.parse.parse_qsl(urllib.parse.urlparse(u11).query)).get("text", ""), u11)
+            ok(f"P11 [{disp}] Navegantes: WhatsApp único de vendas", urllib.parse.urlparse(u11).path == "/554799151352" and "Navegantes" in dict(urllib.parse.parse_qsl(urllib.parse.urlparse(u11).query)).get("text", ""), u11)
             c.close()
         b.close()
 finally:
