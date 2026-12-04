@@ -5239,15 +5239,15 @@ src="https://www.facebook.com/tr?id=3025423077836857&ev=PageView&noscript=1"
     box.querySelector('.pa-nome').textContent=p.nome.replace(/\s+/g,' ');
     var a=box.querySelector('.pa-cta');
     a.innerHTML=WA_SVG+'FINALIZE A COMPRA COM VENDEDOR';
-    if(!(LOJAS.whatsappVendas||l.whatsapp)){
+    if(!l.whatsapp){
       a.removeAttribute('target');a.setAttribute('aria-disabled','true');a.classList.add('pa-sem-agenda');
       a.addEventListener('click',function(e){e.preventDefault();});
       box.querySelector('.pa-cal-msg').setAttribute('data-sem-agenda',l.nome);
     } else {
-      /* Mensagem pronta para o vendedor: nome, telefone, CPF e loja, para o WhatsApp único de vendas.
+      /* Mensagem pronta para o vendedor: nome, telefone, CPF e loja, para o WhatsApp da loja escolhida.
          O link visível (href) leva a mensagem SEM o CPF; o CPF só entra no endereço aberto no clique,
          para não ficar exposto a ferramentas de análise que leem os links da página. */
-      var waNum=(l.whatsappProprio&&l.whatsapp)||LOJAS.whatsappVendas||l.whatsapp;
+      var waNum=l.whatsapp;
       var cpfV=p.cpf||CPF_SESSAO||'';
       var msg=function(comCpf){return 'Olá! Fiz minha pré-análise pelo site e meu perfil foi pré-aprovado. Quero finalizar minha compra. 📱\n\n'+
         '*Nome:* '+p.nome.replace(/\s+/g,' ')+'\n'+

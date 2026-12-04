@@ -10,7 +10,6 @@
    calEventTypeId  ID numérico do evento no Cal.com (preencher com o valor real; não inventar)
    fuso            fuso horário da agenda da loja
    whatsapp        número do WhatsApp da loja
-   whatsappProprio true = os botões desta loja usam o número acima em vez do WhatsApp único de vendas (whatsappVendas, no fim do arquivo)
    vitrine         true = a loja tem card na página principal e entra na busca por CEP / cidade
    cidade, uf      cidade da loja (busca por CEP: quem mora nessa cidade vai para esta loja)
    lat, lon        posição aproximada da loja, usada para achar a loja mais próxima pelo CEP
@@ -29,7 +28,7 @@
       calLink: "espacodocelular/agendamento-na-loja",
       calEventTypeId: null,
       fuso: "America/Sao_Paulo",
-      whatsapp: "5547933875721",
+      whatsapp: "554799652062",
       vitrine: true,
       cidade: "Itajaí",
       uf: "SC",
@@ -55,7 +54,7 @@
       calLink: "espacodocelular/agendamento-na-loja",
       calEventTypeId: null,
       fuso: "America/Sao_Paulo",
-      whatsapp: "5547997641397",
+      whatsapp: "554797641410",
       vitrine: true,
       cidade: "Camboriú",
       uf: "SC",
@@ -68,7 +67,7 @@
       calLink: null,
       calEventTypeId: null,
       fuso: "America/Sao_Paulo",
-      whatsapp: "5548996270809",
+      whatsapp: "5548933817277",
       vitrine: true,
       cidade: "Florianópolis",
       uf: "SC",
@@ -81,7 +80,7 @@
       calLink: null,
       calEventTypeId: null,
       fuso: "America/Sao_Paulo",
-      whatsapp: "5548996740519",
+      whatsapp: "554896740519",
       vitrine: true,
       cidade: "Florianópolis",
       uf: "SC",
@@ -147,7 +146,7 @@
       calLink: null,
       calEventTypeId: null,
       fuso: "America/Sao_Paulo",
-      whatsapp: "5547996879496",
+      whatsapp: "554796879496",
       vitrine: true,
       cidade: "Jaraguá do Sul",
       uf: "SC",
@@ -251,7 +250,7 @@
       calLink: null,
       calEventTypeId: null,
       fuso: "America/Sao_Paulo",
-      whatsapp: "5551985680026",
+      whatsapp: "555185680026",
       vitrine: true,
       cidade: "Porto Alegre",
       uf: "RS",
@@ -350,10 +349,6 @@
       lon: -51.147,
     },
   };
-  /* WhatsApp único de vendas: todos os botões "Compre pelo WhatsApp" e "Finalize a compra com vendedor"
-     vão para este número, exceto lojas com whatsappProprio: true (o campo whatsapp de cada loja continua registrado acima).
-     Não enumerável: não aparece como loja ao percorrer a lista. */
-  Object.defineProperty(LOJAS, "whatsappVendas", { value: "554799151352", enumerable: false });
   if (typeof module !== "undefined" && module.exports) module.exports = LOJAS;
   else raiz.EDC_LOJAS = LOJAS;
 })(this);
