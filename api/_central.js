@@ -311,24 +311,35 @@ async function dados(env, acesso, agora) {
   const dias = [];
   for (let i = DIAS_GRAFICO - 1; i >= 0; i--) dias.push(diaSP(agora - i * 86400000));
   const r = await b.dados(lojas, DIAS_GRAFICO);
+  // Índices em uma passada (o servidor da Cloudflare limita o processamento por acesso:
+  // percorrer a lista de cliques para cada loja e cada dia estourava esse limite no acesso do gerente).
+  const totPor = {}, diaPor = {};
+  for (const t of r.totais || []) {
+    const k = t.loja + "|" + t.origem;
+    totPor[k] = (totPor[k] || 0) + (Number(t.total) || 0);
+  }
+  for (const t of r.dias || []) {
+    const k = t.loja + "|" + t.dia + "|" + t.origem;
+    diaPor[k] = (diaPor[k] || 0) + (Number(t.total) || 0);
+  }
+  // Só os dias que tiveram clique (o painel soma por faixa de datas; dia sem clique não muda nada).
   const cliques = {};
   for (const l of lojas) {
-    const tot = { site: 0, "pre-analise": 0 };
-    for (const t of r.totais || []) if (t.loja === l && tot[t.origem] != null) tot[t.origem] += Number(t.total) || 0;
-    const porDia = dias.map((d) => {
-      const x = { dia: d, site: 0, "pre-analise": 0 };
-      for (const t of r.dias || []) if (t.loja === l && t.dia === d && x[t.origem] != null) x[t.origem] += Number(t.total) || 0;
-      return x;
-    });
-    cliques[l] = { site: tot.site, "pre-analise": tot["pre-analise"], dias: porDia };
+    const porDia = [];
+    for (const d of dias) {
+      const s = diaPor[l + "|" + d + "|site"] || 0, p = diaPor[l + "|" + d + "|pre-analise"] || 0;
+      if (s || p) porDia.push({ dia: d, site: s, "pre-analise": p });
+    }
+    cliques[l] = { site: totPor[l + "|site"] || 0, "pre-analise": totPor[l + "|pre-analise"] || 0, dias: porDia };
   }
+  const permitidas = new Set(lojas);
   // Defesa extra: nunca devolve lead de outra loja
   const leads = (r.leads || [])
-    .filter((x) => x && lojas.includes(x.loja))
-    .map((x) => Object.assign({}, x, { status: STATUS.includes(x.status) ? x.status : "novo" }))
-    .sort((a, b) => (a.criado_em < b.criado_em ? 1 : -1))
+    .filter((x) => x && permitidas.has(x.loja))
+    .map((x) => (STATUS.includes(x.status) ? x : Object.assign({}, x, { status: "novo" })))
+    .sort((a, b) => (a.criado_em < b.criado_em ? 1 : a.criado_em > b.criado_em ? -1 : 0))
     .slice(0, MAX_LEADS);
-  return { acesso, lojas: lojas.map((l) => ({ codigo: l, nome: LOJAS[l].nome })), hoje: diaSP(agora), cliques, leads };
+  return { acesso, lojas: lojas.map((l) => ({ codigo: l, nome: LOJAS[l].nome })), hoje: diaSP(agora), cliquesDesde: dias[0], cliques, leads };
 }
 
 // Muda o status de um lead. A loja vem do login: uma loja nunca altera lead de outra.

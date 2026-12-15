@@ -232,8 +232,7 @@ h2{font-size:16px;font-weight:800;margin:26px 0 10px}
     return D.leads.filter(function(l){return naFaixa(f,diaSP(new Date(l.criado_em)));});
   }
   function avisoDatas(){
-    var av=$('avisoDatas'); if(!av)return; var f=(periodo==='datas')?faixa():null, c0=null;
-    for(var k in (D&&D.cliques)||{}){var ds=D.cliques[k].dias||[];if(ds.length){c0=ds[0].dia;break;}}
+    var av=$('avisoDatas'); if(!av)return; var f=(periodo==='datas')?faixa():null, c0=(D&&D.cliquesDesde)||null;
     av.textContent=(f&&c0&&f.ini<c0)?'Cliques no WhatsApp por dia ficam disponíveis a partir de '+c0.split('-').reverse().join('/')+'.':'';
   }
 
@@ -402,15 +401,17 @@ h2{font-size:16px;font-weight:800;margin:26px 0 10px}
     if(!token)return;
     var b=$('bAtualizar');b.disabled=true;
     fetch('/api/central',{headers:{Authorization:'Bearer '+token},cache:'no-store'})
-      .then(function(r){return r.json().then(function(j){return {s:r.status,j:j};});})
+      .then(function(r){return r.json().catch(function(){return {ok:false,erro:'resposta_'+r.status};}).then(function(j){return {s:r.status,j:j};});})
       .then(function(x){
         if(x.s===401){sair('Sua sessão expirou. Entre novamente.');return;}
-        if(!x.j.ok){$('atualizado').textContent='Não foi possível atualizar agora. Tentando de novo em 1 minuto.';return;}
+        if(!x.j.ok){
+          if(!D){$('mLogin').textContent='Você entrou, mas os leads não carregaram ('+(x.j.erro||x.s)+'). Tente de novo em instantes.';$('bEntrar').disabled=false;return;}
+          $('atualizado').textContent='Não foi possível atualizar agora. Tentando de novo em 1 minuto.';return;}
         D=x.j;(D.lojas||[]).forEach(function(l){if(l&&l.codigo&&!NOMES[l.codigo])NOMES[l.codigo]=l.nome;});mostrarPainel(true);
         var foco=document.activeElement;if((foco&&foco.classList&&foco.classList.contains('st'))||$('mStatus').classList.contains('aberto'))return;
         render();
       })
-      .catch(function(){$('atualizado').textContent='Sem conexão. Tentando de novo em 1 minuto.';})
+      .catch(function(){if(!D)$('mLogin').textContent='Você entrou, mas os leads não carregaram (sem conexão). Tente de novo.';$('atualizado').textContent='Sem conexão. Tentando de novo em 1 minuto.';})
       .then(function(){b.disabled=false;});
   }
 
@@ -420,10 +421,10 @@ h2{font-size:16px;font-weight:800;margin:26px 0 10px}
     if(!email||!senha){m.textContent='Preencha o usuário e a senha.';return;}
     b.disabled=true;m.textContent='';
     fetch('/api/central',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email,senha:senha})})
-      .then(function(r){return r.json().then(function(j){return {s:r.status,j:j};});})
+      .then(function(r){return r.json().catch(function(){return {ok:false,erro:'resposta_'+r.status};}).then(function(j){return {s:r.status,j:j};});})
       .then(function(x){
-        if(x.j.ok){token=x.j.token;guardar(token);$('senha').value='';carregar();clearInterval(timer);timer=setInterval(carregar,60000);return;}
-        m.textContent={acesso_incorreto:'Usuário ou senha incorretos.',muitas_tentativas:'Muitas tentativas erradas. Aguarde 15 minutos.',armazenamento_nao_configurado:'A central ainda não foi ativada na Vercel (falta o armazenamento).'}[x.j.erro]||'Não foi possível entrar agora. Tente de novo.';
+        if(x.j.ok){token=x.j.token;guardar(token);$('senha').value='';m.textContent='Carregando os leads…';carregar();clearInterval(timer);timer=setInterval(carregar,60000);return;}
+        m.textContent={acesso_incorreto:'Usuário ou senha incorretos.',muitas_tentativas:'Muitas tentativas erradas. Aguarde 15 minutos.',armazenamento_nao_configurado:'A central ainda não foi ativada na Vercel (falta o armazenamento).'}[x.j.erro]||('Não foi possível entrar agora ('+(x.j.erro||x.s)+'). Tente de novo.');
       })
       .catch(function(){m.textContent='Sem conexão. Tente de novo.';})
       .then(function(){b.disabled=false;});
