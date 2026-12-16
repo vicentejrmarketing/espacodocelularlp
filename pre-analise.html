@@ -5045,6 +5045,28 @@ fbq('track', 'PageView');
 .elementor .elementor-element.elementor-element-48bb616,.elementor .elementor-element.elementor-element-3a99bf4{width:auto!important;max-width:none!important}
 .elementor .elementor-element-48bb616 img{width:200px!important;max-width:none!important;max-height:none!important;height:auto!important}
 .elementor .elementor-element-3a99bf4 img{width:190px!important;max-width:none!important;max-height:none!important;height:auto!important}</style>
+<style id="edc-mov-css">
+.pa-field input,.pa-field select{transition:border-color .2s,box-shadow .2s}
+@media(prefers-reduced-motion:no-preference){
+@keyframes edcSobe{from{opacity:0;translate:0 34px}}
+@keyframes edcEsq{from{opacity:0;translate:-60px 0}}
+@keyframes edcDir{from{opacity:0;translate:60px 0}}
+@keyframes edcZoom{from{opacity:0;scale:.88}}
+@keyframes edcFlutua{0%,100%{translate:0 0}50%{translate:0 -9px}}
+@keyframes edcPulso{0%{box-shadow:0 0 0 0 var(--edc-p)}70%,100%{box-shadow:0 0 0 16px transparent}}
+@keyframes edcIcone{0%,72%,100%{rotate:0deg;scale:1}76%{rotate:-14deg;scale:1.18}80%{rotate:12deg;scale:1.18}84%{rotate:-8deg}88%{rotate:0deg;scale:1}}
+.pa-box h1,.pa-box .pa-lead{animation:edcSobe .6s cubic-bezier(.2,.8,.2,1) backwards}
+.pa-box .pa-lead{animation-delay:.1s}
+.pa-form{animation:edcSobe .6s cubic-bezier(.2,.8,.2,1) .2s backwards}
+.pa-field{animation:edcEsq .55s cubic-bezier(.2,.8,.2,1) .4s backwards}
+.pa-field:nth-child(2){animation-delay:.5s}.pa-field:nth-child(3){animation-delay:.6s}.pa-field:nth-child(4){animation-delay:.7s}
+.pa-submit{--edc-p:rgba(255,199,0,.5);animation:edcPulso 2.2s ease-out 1.6s infinite}
+.pa-submit svg{animation:edcIcone 5s ease-in-out 1.6s infinite}
+.pa-hero{animation:edcSobe .7s cubic-bezier(.2,.8,.2,1) backwards}
+.pa-step{animation:edcZoom .5s cubic-bezier(.2,.8,.2,1) backwards}
+.pa-cta.pa-sem-agenda,.pa-cta.pa-sem-agenda svg{animation:none}
+}
+</style>
 </head>
 <body class="home wp-singular page-template page-template-elementor_canvas page page-id-14 wp-embed-responsive wp-theme-hello-elementor hello-elementor-default elementor-default elementor-template-canvas elementor-kit-9 elementor-page elementor-page-14">
 <!-- Google Tag Manager (noscript) -->
