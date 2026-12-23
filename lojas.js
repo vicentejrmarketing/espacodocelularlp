@@ -14,8 +14,7 @@
    cidade, uf      cidade da loja (busca por CEP: quem mora nessa cidade vai para esta loja)
    lat, lon        posição aproximada da loja, usada para achar a loja mais próxima pelo CEP
    cidadesBusca    outras cidades atendidas por esta loja na busca por CEP (ex.: loja em São José que leva o nome de Florianópolis)
-   A ordem aqui é a ordem do formulário e dos cards (SC, PR, RS).
-   emBreve         true = loja ainda vai abrir (mostra "em breve" na busca) */
+   A ordem aqui é a ordem do formulário e dos cards (SC, PR, RS). */
 (function (raiz) {
   var LOJAS = {
     "sao-joao-batista": {
@@ -39,7 +38,6 @@
       fuso: "America/Sao_Paulo",
       whatsapp: "5541920134540",
       vitrine: true,
-      emBreve: true,
       cidade: "Tijucas",
       uf: "SC",
       lat: -27.2414,
